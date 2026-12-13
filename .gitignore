@@ -1,0 +1,15 @@
+# Only these review files belong in version control.
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/emotion/
+!/emotion/__init__.py
+!/emotion/__main__.py
+!/emotion/data.py
+!/emotion/linear.py
+!/emotion/neural.py
+!/emotion/metrics.py
+!/emotion/experiment.py
+!/tests/
+!/tests/test_course.py

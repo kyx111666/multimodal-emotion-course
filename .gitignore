@@ -13,3 +13,13 @@
 !/emotion/experiment.py
 !/tests/
 !/tests/test_course.py
+!/course/
+!/course/README.md
+!/course/requirements.txt
+!/course/src/
+!/course/src/engine.py
+!/course/test.py
+!/course/extra.py
+!/course/diagnostics.py
+!/course/probability.py
+!/course/subgroups.py

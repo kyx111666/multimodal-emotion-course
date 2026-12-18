@@ -33,14 +33,16 @@ python subgroups.py
 
 运行 `python probability.py` 检查阈值边界与配对抽样。每个外折将固定配置下的 AF、GAF、G 概率及该折内层选定的阈值传给 alternatives，返回原条件融合、均匀平滑、全局概率融合及保留组掩码。按原索引合并后分别评分。将每条视频的负对数损失差在各训练种子间取均值，再用 paired_intervals 按折内来源组重采样。该分析不参与原方法选参。
 
-## 六章报告复查指南
+## 按报告章节复查
 
-| 报告内容 | 可复查入口 |
+| 报告内容 | 代码入口 |
 | --- | --- |
-| 第 2 章的来源与轨迹统计、来源组五折 | `subgroups.py` 的 track_table 与 `src/engine.py` 的 check、split |
-| 第 3 章的神经分类头与融合规则 | `src/engine.py` 的 Neural、combine、choose_rules |
-| 第 4 章的线性对照、容量匹配、缺失轨迹子组 | `src/engine.py` 的 classic、Neural.network 及 `subgroups.py` 的 changes |
-| 第 5 章的改判、间隔分组、条件融合 | `diagnostics.py`、`subgroups.py` 和 `src/engine.py` 的 summarize |
-| 第 6 章与附录的辅助比较及概率平滑 | `probability.py`、`extra.py` 和 `diagnostics.py` |
+| 第 2 章　人脸轨迹统计与分组五折划分 | [subgroups.py](subgroups.py) 的 `track_table` 统计轨迹数。[engine.py](src/engine.py) 的 `check` 和 `split` 检查来源组划分并确定各折用途。 |
+| 第 3 章　分类模型与融合方法 | [engine.py](src/engine.py) 的 `classic` 和 `Neural` 实现分类模型，`combine` 和 `choose_rules` 实现融合与规则选择。[extra.py](extra.py) 检查晚融合的改判边界。 |
+| 第 4.1 节　输入组合与人脸轨迹缺失 | [engine.py](src/engine.py) 的 `summarize` 汇总各输入组合的得分。[subgroups.py](subgroups.py) 的 `changes` 可单独统计未检出有效人脸轨迹的视频。 |
+| 第 4.2 节　网络容量与学习率 | [engine.py](src/engine.py) 的 `Neural.network` 构建 AF、WideAF 和 GAF，`Neural.run` 负责选参和重新训练。[extra.py](extra.py) 检查参数量及初始预测。 |
+| 第 4.3 节　三种融合方法的改判情况 | [engine.py](src/engine.py) 的 `summarize` 以 AF 为参照，统计预测类别变化、纠正的误判和新增的错误。 |
+| 第 5.1–5.3 节　逐类结果、分类间隔与条件融合 | [engine.py](src/engine.py) 的 `summarize` 汇总逐类指标与混淆矩阵。[subgroups.py](subgroups.py) 的 `net_by_gap` 比较不同间隔组的收益。[diagnostics.py](diagnostics.py) 的 `compare` 在每折选取相同数量的视频，比较 Margin 与 Confidence 的预测。 |
+| 第 5.4 节　概率预测质量与平滑对照 | [engine.py](src/engine.py) 的 `prob_stats` 计算 NLL、Brier 分数和 ECE。[diagnostics.py](diagnostics.py) 的 `compare` 按预测正误拆分损失差。[probability.py](probability.py) 的 `alternatives` 和 `paired_intervals` 实现概率调整与配对区间估计。 |
 
 运行 `python subgroups.py` 执行补充分析的合成检查。changes 和 net_by_gap 接受已按同一视频顺序对齐的折外概率，维度为种子 × 视频 × 类别。前者传入未检出有效轨迹的布尔掩码即可计算各次改对和改错数。后者对每套权重分别按其双模态概率分组，同一来源组的各条视频和各次种子重复共用抽样权重。输入必须是独立于该折拟合过程的留出预测。历史权重只用于复核分组结果，不参加主实验的阈值选择。
